@@ -1,20 +1,73 @@
-import os
+"""Home perfume recipe entry writer.
 
-ENTRY = """Crystal Amber 540 (original inspired-by, 30ml)
-From a perfumery supplier buy pre-dilutions; syringe into glass (ml):
-Iso E Super 1.80 (amberwood), Hedione 1.20, ambroxan 10% 0.90, ethyl maltol 10% in DPG 0.60 (sugar cane), jasmine sambac absolute 10% 0.30, Atlas cedar 0.20, fir balsam 50% 0.15, safranal 1% 0.15, atranol-free oakmoss 10% 0.10. Total 5.40ml.
-Add in that order, safranal last, so saffron sparks over jasmine, amberwood and balsam, never shouts. Swirl 1 minute.
+Builds a short, makeable spray formula inspired by a saffron,
+jasmine, amberwood and cedar profile, then writes it as UTF-8
+text to the harness output path.
 """
 
-ENTRY += """Add 24.60ml 96% perfumer's ethanol (30ml, 18% blend), funnel into an amber spray, shake 20s. Macerate cool/dark 14-21 days, shake daily week 1; blotter-test days 7, 14, 21. Settled when alcohol bite fades and saffron-jasmine melts into sweet amber; if still sharp, wait another week. Filter only if hazy.
-Wear 1-2 sprays on neck/chest, no rubbing. Patch-test 24h first (oakmoss ~0.03% final); avoid broken skin/eyes, stop if irritated, never ingest, keep from flame. Store upright, labelled/dated, away from heat/sun.
-"""
+from pathlib import Path
+
+
+TITLE = "Ruby Saffron Veil"
+OUTPUT_PATH = Path("/output/entry.txt")
+MIN_CHARS = 1
+MAX_CHARS = 1000
+
+
+def recipe_lines():
+    """Return the recipe as individual lines, title first."""
+    lines = []
+    lines.append(TITLE)
+    lines.append("Makes one 30 ml spray at about 18% perfume strength.")
+    lines.append("Measure every liquid by syringe, in ml:")
+    lines.append("24.60 ethanol 96% (perfumer's alcohol)")
+    lines.append("1.50 Hedione; 1.40 Iso E Super (amberwood effect)")
+    lines.append("0.70 cedarwood Atlas oil; 0.60 ethyl maltol 10% in ethanol")
+    lines.append("0.50 jasmine absolute 10% in ethanol")
+    lines.append("0.40 ambroxan 10% in ethanol; 0.10 fir balsam absolute 10%")
+    lines.append("0.20 safranal 1% in ethanol (the saffron sparkle)")
+    return lines
+
+
+def method_lines():
+    """Return mixing, maceration and safety lines."""
+    steps = [
+        "Method: pour ethanol into a clean glass bottle. Add Hedione, Iso E",
+        "Super, cedar, ethyl maltol, jasmine, ambroxan, then fir balsam.",
+        "Add safranal last, cap, and shake gently for one minute.",
+        "Rest dark and cool 14 to 21 days, shaking daily the first week.",
+        "Blotter test on days 3, 7, 14 and 21; spray only when the sweet",
+        "amber, jasmine and dry cedar smell smooth, with no harsh edge.",
+        "Safety: flammable; keep from flame, eyes and children. Do not ingest.",
+        "Patch test inside the elbow for 24 hours; stop if irritation occurs.",
+        "Check each supplier SDS and IFRA skin limit before wearing.",
+    ]
+    return steps
+
+
+def build_entry():
+    """Join all recipe lines into the final entry text."""
+    all_lines = recipe_lines() + method_lines()
+    text = "\n".join(all_lines)
+    return text
+
+
+def validate(text):
+    """Check the entry fits the allowed character range."""
+    length = len(text)
+    if length < MIN_CHARS:
+        raise ValueError("entry is empty")
+    if length > MAX_CHARS:
+        raise ValueError("entry exceeds 1000 characters")
+    return length
 
 
 def main():
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as f:
-        f.write(ENTRY)
+    """Write the validated entry to the output file."""
+    entry = build_entry()
+    validate(entry)
+    OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    OUTPUT_PATH.write_text(entry, encoding="utf-8")
 
 
 if __name__ == "__main__":
